@@ -1,0 +1,97 @@
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[project]
+name = "n2words"
+version = "0.1.0"
+description = "Convert numbers to words in 51 languages: cardinals, ordinals and currency. Typed, zero dependencies."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Wael TELLAT" }]
+keywords = [
+  "number-to-words",
+  "num2words",
+  "n2words",
+  "spell-out",
+  "cardinal-numbers",
+  "ordinal-numbers",
+  "currency-to-words",
+  "i18n",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Internationalization",
+  "Topic :: Software Development :: Localization",
+  "Topic :: Text Processing :: Linguistic",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/forzagreen/n2words-py"
+Issues = "https://github.com/forzagreen/n2words-py/issues"
+Changelog = "https://github.com/forzagreen/n2words-py/blob/main/CHANGELOG.md"
+"JavaScript library" = "https://github.com/forzagreen/n2words"
+
+[project.scripts]
+n2words = "n2words.cli:main"
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6",
+  "mypy>=1.18",
+  "pytest>=8",
+  "pytest-cov>=6",
+  "ruff>=0.14",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src", "README.md"]
+addopts = ["--strict-config", "--strict-markers", "--doctest-modules", "--doctest-glob=README.md"]
+filterwarnings = ["error"]
+xfail_strict = true
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "tools"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["A", "B", "C4", "D", "E", "F", "I", "ISC", "N", "PIE", "PT", "PTH", "RET", "RUF", "SIM", "UP", "W"]
+ignore = [
+  "D105",   # magic methods need no docstring
+  "D107",   # nor does __init__
+  "E501",   # the formatter owns line length; word tables may run over
+  "RUF001", # Cyrillic, Greek and Arabic words are not typos for Latin ones
+  "RUF002",
+  "RUF003",
+  "SIM905", # "one two three".split() is how the word tables are written
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"tools/**" = ["D"]
+
+[tool.coverage.run]
+source = ["n2words"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:"]
