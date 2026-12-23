@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-23)
 
 First version: 51 languages in 74 regional variants, each with cardinals, ordinals and currency.
 
