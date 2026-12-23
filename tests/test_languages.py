@@ -113,10 +113,6 @@ def refuse(language: Language, form: Form, value: int) -> None:
         getattr(language, f"to_{form}")(value)
 
 
-# n2words says 100th and 200th alike in Biblical Hebrew and Romanian, and so does the port.
-SAME_ROUND_HUNDREDS = {("hbo-IL", "ordinal"), ("ro-RO", "ordinal")}
-
-
 @pytest.mark.parametrize("form", FORMS)
 @pytest.mark.parametrize("tag", IMPLEMENTATIONS)
 def test_range(tag: str, form: Form) -> None:
@@ -130,9 +126,8 @@ def test_range(tag: str, form: Form) -> None:
     spelled = list(dict.fromkeys(spelled))
     for words in spelled:
         assert_well_formed(words)
-    # Otherwise 1 + 1 and 2 * 1 are the only two that coincide.
-    same = 2 if (tag, form) in SAME_ROUND_HUNDREDS else 1
-    assert len(spelled) == 3 * len(powers) - same
+    # 1 + 1 and 2 * 1 are the only two that coincide.
+    assert len(spelled) == 3 * len(powers) - 1
 
     if limit is None:
         assert_well_formed(convert(10**4000))
@@ -141,6 +136,27 @@ def test_range(tag: str, form: Form) -> None:
         assert_well_formed(convert(limit - 1))
         refuse(language, form, limit)
         refuse(language, form, 10 * limit)
+
+
+@pytest.mark.parametrize("form", FORMS)
+@pytest.mark.parametrize("tag", IMPLEMENTATIONS)
+def test_neighbours_never_read_alike(tag: str, form: Form) -> None:
+    """20th is not 21st, and 11,000 is not 10,001."""
+    convert = getattr(get_language(tag), f"to_{form}")
+    confusable = (1, 2, 10, 11, 12, 20, 21, 100, 101, 110, 120, 121, 200, 300)
+    numbers = {
+        *range(1, 1001),
+        *(
+            count * scale + rest
+            for scale in (1000, 1_000_000)
+            for count in confusable
+            for rest in (0, *confusable)
+        ),
+    }
+    seen: dict[str, int] = {}
+    for n in sorted(numbers):
+        words = convert(n)
+        assert seen.setdefault(words, n) == n, words
 
 
 @pytest.mark.parametrize("tag", IMPLEMENTATIONS)

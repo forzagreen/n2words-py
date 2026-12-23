@@ -100,12 +100,16 @@
     [99, "devyniasdešimt devintas", {}],
     [100, "šimtasis", {}],
     [101, "vienas šimtas pirmas", {}],
-    [200, "dviejų šimtasis", {}],
+    [200, "du šimtasis", {}],
     [1000, "tūkstantasis", {}],
     [1001, "vienas tūkstantis pirmas", {}],
-    [2000, "du tūkstančiai tūkstantasis", {}],
+    [2000, "du tūkstantasis", {}],
     [1000000, "milijonasis", {}],
-    [2000000, "du milijonai milijonasis", {}]
+    [2000000, "du milijonasis", {}],
+    [500, "penki šimtasis", {}],
+    [5000, "penki tūkstantasis", {}],
+    [21000, "dvidešimt vienas tūkstantasis", {}],
+    [1002000, "vienas milijonas du tūkstantasis", {}]
   ],
   "currency": [
     [0, "nulis eurų", {}],

@@ -160,7 +160,10 @@
     [1000000000, "one billionth", {}],
     [1000000000000, "one trillionth", {}],
     [1000000000000000000, "one quintillionth", {}],
-    [1000000000000000000000, "one sextillionth", {}]
+    [1000000000000000000000, "one sextillionth", {}],
+    [1005000, "one million five thousandth", {}],
+    [1005000000, "one billion five millionth", {}],
+    [1000005, "one million and fifth", {}]
   ],
   "currency": [
     [0, "zero pounds", {}],

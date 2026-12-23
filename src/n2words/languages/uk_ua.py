@@ -64,6 +64,28 @@ _ORDINAL_HUNDREDS = """
     шестисотий семисотий восьмисотий дев'ятисотий
 """.split()
 _ORDINAL_SCALES = ["", *"тисячний мільйонний мільярдний трильйонний".split()]
+# The count of an ordinal scale is part of the same word: "двадцятиоднотисячний".
+_PREFIX_UNITS = [
+    "",
+    *"""
+    одно двох трьох чотирьох п'яти шести семи восьми дев'яти
+    десяти одинадцяти дванадцяти тринадцяти чотирнадцяти
+    п'ятнадцяти шістнадцяти сімнадцяти вісімнадцяти дев'ятнадцяти
+    """.split(),
+]
+_PREFIX_TENS = [
+    "",
+    "",
+    *"""
+    двадцяти тридцяти сорока п'ятдесяти шістдесяти сімдесяти вісімдесяти дев'яносто
+    """.split(),
+]
+_PREFIX_HUNDREDS = [
+    "",
+    *"""
+    сто двохсот трьохсот чотирьохсот п'ятсот шістсот сімсот вісімсот дев'ятсот
+    """.split(),
+]
 
 CARDINAL_LIMIT = CURRENCY_LIMIT = 1000 ** len(_SCALES)
 ORDINAL_LIMIT = 1000 ** len(_ORDINAL_SCALES)
@@ -97,8 +119,8 @@ def _ordinal_group(power: int, group: int) -> str:
         )
     if group == 1:
         return _ORDINAL_SCALES[power]
-    words = _below_thousand(group, "feminine" if power == 1 else "masculine")
-    return f"{words} {_ORDINAL_SCALES[power]}"
+    count = slavic.below_thousand(group, _PREFIX_UNITS, _PREFIX_TENS, _PREFIX_HUNDREDS)
+    return count.replace(" ", "") + _ORDINAL_SCALES[power]
 
 
 @validate_options
@@ -124,10 +146,9 @@ def to_ordinal(value: Number, /) -> str:
     """Spell a position, in the masculine.
 
     >>> to_ordinal(2000), to_ordinal(2023)
-    ('дві тисячний', 'дві тисячі двадцять третій')
+    ('двохтисячний', 'дві тисячі двадцять третій')
     """
     n = parse_ordinal(value, ORDINAL_LIMIT)
-    # n2words does not fuse the digit into the scale here: "дві тисячний".
     return slavic.join_ordinal_groups(n, _group, _ordinal_group)
 
 

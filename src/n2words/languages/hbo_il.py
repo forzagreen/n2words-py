@@ -13,9 +13,6 @@ CARDINAL_LIMIT = hebrew.CARDINAL_LIMIT
 ORDINAL_LIMIT = hebrew.ORDINAL_LIMIT
 CURRENCY_LIMIT = hebrew.CURRENCY_LIMIT
 
-# n2words says just "מאה" (100th) for every round hundred: 200th, 300th and so on.
-_ROUND_HUNDREDS = ["", *["מאה"] * 9]
-
 
 @validate_options
 def to_cardinal(
@@ -40,13 +37,15 @@ def to_cardinal(
 
 @validate_options
 def to_ordinal(value: Number, /) -> str:
-    """Spell a position.
+    """Spell a position, which past the tenth is the same as the number.
 
-    >>> to_ordinal(1003)
-    'אלף שלישי'
+    >>> to_ordinal(3), to_ordinal(1003)
+    ('שלישי', 'אלף ושלשה')
     """
     n = parse_ordinal(value, ORDINAL_LIMIT)
-    return hebrew.ordinal(n, hebrew.MASCULINE, round_hundreds=_ROUND_HUNDREDS)
+    if n < len(hebrew.ORDINALS):
+        return hebrew.ORDINALS[n]
+    return hebrew.integer(n, hebrew.MASCULINE)
 
 
 @validate_options

@@ -15,6 +15,10 @@ CURRENCY_LIMIT = hebrew.CURRENCY_LIMIT
 _SHEKEL_FORMS = hebrew.FEMININE._replace(ones=hebrew.MASCULINE.ones)
 
 
+# Ordinals are masculine too, apart from the thousands, which are only counted.
+_ORDINAL_FORMS = _SHEKEL_FORMS._replace(teens=hebrew.MASCULINE.teens)
+
+
 def _shekels(n: int) -> str:
     # From a thousand on, n2words falls back to the feminine throughout.
     return hebrew.integer(n, _SHEKEL_FORMS if n < 1000 else hebrew.FEMININE)
@@ -37,13 +41,15 @@ def to_cardinal(value: Number, /, *, and_word: str = hebrew.AND) -> str:
 
 @validate_options
 def to_ordinal(value: Number, /) -> str:
-    """Spell a position.
+    """Spell a position, which past the tenth is the same as the number.
 
-    >>> to_ordinal(21)
-    'עשרים וראשון'
+    >>> to_ordinal(3), to_ordinal(21)
+    ('שלישי', 'עשרים ואחד')
     """
     n = parse_ordinal(value, ORDINAL_LIMIT)
-    return hebrew.ordinal(n, hebrew.FEMININE, round_hundreds=hebrew.FEMININE.hundreds)
+    if n < len(hebrew.ORDINALS):
+        return hebrew.ORDINALS[n]
+    return hebrew.integer(n, hebrew.FEMININE, last_forms=_ORDINAL_FORMS)
 
 
 @validate_options

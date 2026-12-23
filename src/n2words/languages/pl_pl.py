@@ -45,8 +45,7 @@ _SCALES = [
         "trylion tryliony trylionów",
         "tryliard tryliardy tryliardów",
         "kwadrylion kwadryliony kwadrylionów",
-        # n2words drops the "d" of the singular.
-        "kwaryliard kwadryliardy kwadryliardów",
+        "kwadryliard kwadryliardy kwadryliardów",
         "kwintylion kwintyliony kwintylionów",
     )
 ]

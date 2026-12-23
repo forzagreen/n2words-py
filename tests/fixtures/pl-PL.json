@@ -76,7 +76,9 @@
     [101, "sto jedna", {"gender":"feminine"}],
     [102, "sto dwie", {"gender":"feminine"}],
     [1001, "tysiąc jeden", {"gender":"feminine"}],
-    [1002, "tysiąc dwa", {"gender":"feminine"}]
+    [1002, "tysiąc dwa", {"gender":"feminine"}],
+    [1000000000000000000000000000, "kwadryliard", {}],
+    [2000000000000000000000000000, "dwa kwadryliardy", {}]
   ],
   "ordinal": [
     [1, "pierwszy", {}],
