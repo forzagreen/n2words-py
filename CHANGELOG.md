@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-Corrected words, together with the JavaScript library:
+Corrected words, together with the JavaScript library, whose commit
+[157a919](https://github.com/forzagreen/n2words/commit/157a9198bf451a1870337e7acba158c77e8ced04) this matches:
 
 - **Hebrew, modern and Biblical**: above ten, the cardinal is the ordinal: 20th is "עשרים". 20th, 21st
   and 30th used to end alike. Ordinals now go as far as cardinals.
