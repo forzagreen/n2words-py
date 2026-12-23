@@ -1,5 +1,10 @@
 # n2words
 
+[![CI](https://github.com/forzagreen/n2words-py/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/forzagreen/n2words-py/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/n2words)](https://pypi.org/project/n2words/)
+[![Python versions](https://img.shields.io/pypi/pyversions/n2words)](https://pypi.org/project/n2words/)
+[![License: MIT](https://img.shields.io/pypi/l/n2words)][license]
+
 Convert numbers to words in 51 languages: cardinals, ordinals and currency.
 
 ```python
@@ -14,8 +19,10 @@ Convert numbers to words in 51 languages: cardinals, ordinals and currency.
 
 ```
 
-This is the Python edition of the JavaScript library [n2words][js], and says the same words. It
-has no dependencies, is fully typed, and imports only the languages you use.
+It has no dependencies, is fully typed, and imports only the languages you use.
+
+This is the Python port of the JavaScript library [n2words][js], and says the same words. There is
+a Rust port too, [n2words-rs][rs].
 
 ## Install
 
@@ -185,6 +192,7 @@ The words themselves can differ. There is no equivalent of `to="year"` or `to="o
 [MIT][license]
 
 [js]: https://github.com/forzagreen/n2words
+[rs]: https://github.com/forzagreen/n2words-rs
 [languages]: https://github.com/forzagreen/n2words-py/blob/main/LANGUAGES.md
 [license]: https://github.com/forzagreen/n2words-py/blob/main/LICENSE
 [bcp47]: https://www.rfc-editor.org/info/bcp47

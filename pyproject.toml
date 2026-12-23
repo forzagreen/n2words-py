@@ -41,6 +41,7 @@ Homepage = "https://github.com/forzagreen/n2words-py"
 Issues = "https://github.com/forzagreen/n2words-py/issues"
 Changelog = "https://github.com/forzagreen/n2words-py/blob/main/CHANGELOG.md"
 "JavaScript library" = "https://github.com/forzagreen/n2words"
+"Rust port" = "https://github.com/forzagreen/n2words-rs"
 
 [project.scripts]
 n2words = "n2words.cli:main"
