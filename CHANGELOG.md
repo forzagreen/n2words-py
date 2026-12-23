@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-12-23)
 
 Corrected words, together with the JavaScript library, whose commit
 [157a919](https://github.com/forzagreen/n2words/commit/157a9198bf451a1870337e7acba158c77e8ced04) this matches:

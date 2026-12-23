@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "n2words"
-version = "0.1.0"
+version = "0.1.1"
 description = "Convert numbers to words in 51 languages: cardinals, ordinals and currency. Typed, zero dependencies."
 readme = "README.md"
 requires-python = ">=3.11"
