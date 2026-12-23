@@ -106,27 +106,14 @@ TENS = ["", "", *"עשרים שלשים ארבעים חמישים ששים שב�
 # SCALES[i] names 1000 ** i, and PLURALS[i] is used for more than one of them.
 SCALES = ["", *"אלף מיליון מיליארד טריליון קוודרליון קווינטיליון".split()]
 PLURALS = ["", *"אלפים מיליונים מיליארדים טריליונים קוודרליונים קווינטיליונים".split()]
-ORDINAL_ONES = ["", *"ראשון שני שלישי רביעי חמישי שישי שביעי שמיני תשיעי".split()]
-ORDINAL_TEENS = [
-    "עשירי",
-    "אחד עשר",
-    "שנים עשר",
-    "שלשה עשר",
-    "ארבעה עשר",
-    "חמשה עשר",
-    "ששה עשר",
-    "שבעה עשר",
-    "שמונה עשר",
-    "תשעה עשר",
-]
+# Past the tenth, the masculine cardinal serves as the ordinal.
+ORDINALS = ["", *"ראשון שני שלישי רביעי חמישי שישי שביעי שמיני תשיעי עשירי".split()]
 ZERO = "אפס"
 MINUS = "מינוס"
 POINT = "נקודה"
 AND = "ו"
 
-CARDINAL_LIMIT = CURRENCY_LIMIT = 1000 ** len(SCALES)
-# Ordinals only go as far as the millions.
-ORDINAL_LIMIT = 1000**3
+CARDINAL_LIMIT = ORDINAL_LIMIT = CURRENCY_LIMIT = 1000 ** len(SCALES)
 
 
 def _below_thousand(n: int, forms: Forms) -> list[str]:
@@ -165,8 +152,15 @@ def _group(group: int, power: int, forms: Forms, and_: str) -> str:
     return f"{_counted(group, forms, and_)} {PLURALS[power]}"
 
 
-def integer(n: int, forms: Forms, and_: str = AND) -> str:
-    """Spell a whole number."""
+def integer(n: int, forms: Forms, and_: str = AND, last_forms: Forms | None = None) -> str:
+    """Spell a whole number.
+
+    Args:
+        n: The number.
+        forms: The numerals to use.
+        and_: The conjunction, prefixed to the word it joins.
+        last_forms: The numerals for what is below a thousand, when they differ.
+    """
     words: list[str] = []
     for power, group in reversed(list(enumerate(split_groups(n)))):
         if not group:
@@ -176,7 +170,7 @@ def integer(n: int, forms: Forms, and_: str = AND) -> str:
         else:
             # A lone digit after thousands or more also takes "and".
             prefix = and_ if words and group < 10 else ""
-            words.append(prefix + _units(group, forms, and_))
+            words.append(prefix + _units(group, last_forms or forms, and_))
     return " ".join(words) or ZERO
 
 
@@ -187,41 +181,6 @@ def cardinal(number: Cardinal, forms: Forms, and_: str) -> str:
     if number.fraction:
         words.append(POINT)
         words += [forms.ones[int(digit)] if digit != "0" else ZERO for digit in number.fraction]
-    return " ".join(words)
-
-
-def _small_ordinal(n: int) -> str:
-    """Spell the ordinal of 1 to 99."""
-    if n < 10:
-        return ORDINAL_ONES[n]
-    if n < 20:
-        return ORDINAL_TEENS[n - 10]
-    tens, ones = divmod(n, 10)
-    # n2words gives round tens the "first" of 21: 20 and 21 are both "עשרים וראשון".
-    return f"{TENS[tens]} {AND}{ORDINAL_ONES[ones or 1]}"
-
-
-def ordinal(n: int, forms: Forms, round_hundreds: Sequence[str]) -> str:
-    """Spell a position: cardinal words, with only what is below a hundred ordinal.
-
-    Args:
-        n: The position, below ORDINAL_LIMIT.
-        forms: The numerals used for thousands and millions.
-        round_hundreds: The words for 100 to 900 when nothing else is said.
-    """
-    millions, rest = divmod(n, 1_000_000)
-    thousands, below = divmod(rest, 1000)
-    hundreds, small = divmod(below, 100)
-    words = []
-    if millions:
-        words.append(_group(millions, 2, forms, AND))
-    if thousands:
-        words.append(_group(thousands, 1, forms, AND))
-    if hundreds:
-        alone = not small and not thousands
-        words.append((round_hundreds if alone else forms.hundreds)[hundreds])
-    if small:
-        words.append(_small_ordinal(small))
     return " ".join(words)
 
 

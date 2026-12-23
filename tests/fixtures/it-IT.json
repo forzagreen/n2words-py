@@ -74,14 +74,17 @@
     [23000000, "ventitré milioni", {}],
     [1003, "milletré", {}],
     [2003, "duemilatré", {}],
-    [1002003, "un milione duemila e tre", {}],
+    [1002003, "un milione e duemilatré", {}],
     [1000000, "un milione", {}],
     [1000000000, "un miliardo", {}],
     [1000001, "un milione e uno", {}],
     [4000000, "quattro milioni", {}],
     [10000000000000, "dieci bilioni", {}],
     [100000000000000, "cento bilioni", {}],
-    [1000000000000000000, "un trilione", {}]
+    [1000000000000000000, "un trilione", {}],
+    [1001001, "un milione e milleuno", {}],
+    [1234567, "un milione e duecentotrentaquattromilacinquecentosessantasette", {}],
+    [1001000, "un milione e mille", {}]
   ],
   "ordinal": [
     [1, "primo", {}],
@@ -156,7 +159,9 @@
     [1002000000, "un miliardo duemilionesimo", {}],
     [1000000000000, "bilionesimo", {}],
     [1000000000000000, "biliardesimo", {}],
-    [1000000000000000000, "trilionesimo", {}]
+    [1000000000000000000, "trilionesimo", {}],
+    [1001001, "un milione e milleunesimo", {}],
+    [1000003, "un milione e treesimo", {}]
   ],
   "currency": [
     [0, "zero euro", {}],

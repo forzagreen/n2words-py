@@ -7,7 +7,6 @@ from functools import partial
 from n2words._currencies import EN as CURRENCIES
 from n2words._options import validate_options
 from n2words._parsing import Number, parse_cardinal, parse_money, parse_ordinal
-from n2words._spelling import split_groups
 from n2words.languages import _english as english
 
 CARDINAL_LIMIT = ORDINAL_LIMIT = CURRENCY_LIMIT = 1000 ** len(english.SCALES)
@@ -33,14 +32,7 @@ def to_ordinal(value: Number, /) -> str:
     >>> to_ordinal(1042)
     'one thousand and forty-second'
     """
-    n = parse_ordinal(value, ORDINAL_LIMIT)
-    words = _integer(n)
-    # n2words says "one million and five thousandth", though the cardinal has no "and".
-    power, group = next((i, group) for i, group in enumerate(split_groups(n)) if group)
-    if power and group < 100 and n >= 1000 ** (power + 1):
-        start, count, scale = words.rsplit(" ", 2)
-        words = f"{start} and {count} {scale}"
-    return english.ordinal(words)
+    return english.ordinal(_integer(parse_ordinal(value, ORDINAL_LIMIT)))
 
 
 @validate_options

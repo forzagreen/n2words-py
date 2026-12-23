@@ -47,8 +47,8 @@ no short tag: their variants differ in script or grammar, so you choose.
 | `fr-FR` | `fr` | French (France) | 10<sup>30</sup> | 10<sup>30</sup> | **EUR**, TND, MAD | [yes](#fr-fr) |
 | `gu-IN` | `gu` | Gujarati (India) | 10<sup>19</sup> | 10<sup>19</sup> | **INR** |  |
 | `ha-NG` | `ha` | Hausa (Nigeria) | 10<sup>12</sup> | 10<sup>12</sup> | **NGN** |  |
-| `hbo-IL` | `hbo` | Biblical Hebrew (Israel) | 10<sup>21</sup> | 10<sup>9</sup> | **ILS** | [yes](#hbo-il) |
-| `he-IL` | `he` | Hebrew (Israel) | 10<sup>21</sup> | 10<sup>9</sup> | **ILS** | [yes](#he-il) |
+| `hbo-IL` | `hbo` | Biblical Hebrew (Israel) | 10<sup>21</sup> | 10<sup>21</sup> | **ILS** | [yes](#hbo-il) |
+| `he-IL` | `he` | Hebrew (Israel) | 10<sup>21</sup> | 10<sup>21</sup> | **ILS** | [yes](#he-il) |
 | `hi-IN` | `hi` | Hindi (India) | 10<sup>19</sup> | 10<sup>19</sup> | **INR** |  |
 | `hr-HR` | `hr` | Croatian (Croatia) | 10<sup>30</sup> | 10<sup>15</sup> | **EUR** | [yes](#hr-hr) |
 | `hu-HU` | `hu` | Hungarian (Hungary) | no limit | no limit | **HUF** |  |
@@ -68,8 +68,8 @@ no short tag: their variants differ in script or grammar, so you choose.
 | `pl-PL` | `pl` | Polish (Poland) | 10<sup>33</sup> | 10<sup>24</sup> | **PLN** | [yes](#pl-pl) |
 | `pt-BR` |  | Brazilian Portuguese | 10<sup>27</sup> | 10<sup>24</sup> | **BRL**, USD, EUR, GBP, JPY | [yes](#pt-br) |
 | `pt-PT` |  | European Portuguese | 10<sup>30</sup> | 10<sup>21</sup> | **EUR** | [yes](#pt-pt) |
-| `ro-MD` |  | Romanian (Moldova) | 10<sup>30</sup> | 10<sup>9</sup> | **MDL**, RON | [yes](#ro-md) |
-| `ro-RO` | `ro` | Romanian (Romania) | 10<sup>30</sup> | 10<sup>9</sup> | **RON**, MDL | [yes](#ro-ro) |
+| `ro-MD` |  | Romanian (Moldova) | 10<sup>30</sup> | 10<sup>30</sup> | **MDL**, RON | [yes](#ro-md) |
+| `ro-RO` | `ro` | Romanian (Romania) | 10<sup>30</sup> | 10<sup>30</sup> | **RON**, MDL | [yes](#ro-ro) |
 | `ru-RU` | `ru` | Russian (Russia) | 10<sup>33</sup> | 10<sup>33</sup> | **RUB** | [yes](#ru-ru) |
 | `sr-Cyrl-RS` |  | Serbian (Cyrillic, Serbia) | 10<sup>30</sup> | 10<sup>30</sup> | **RSD** | [yes](#sr-cyrl-rs) |
 | `sr-Latn-RS` |  | Serbian (Latin, Serbia) | 10<sup>30</sup> | 10<sup>30</sup> | **RSD** | [yes](#sr-latn-rs) |

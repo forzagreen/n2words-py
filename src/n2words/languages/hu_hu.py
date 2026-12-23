@@ -25,29 +25,31 @@ _SCALES = [
 ]
 # Past the last scale, numbers are counted in it: "egyezerquadrilliárd".
 _LARGEST_SCALE = 1000 ** (len(_SCALES) - 1)
+# The ordinal of a number changes only its last element.
 _ORDINALS = {
-    1: "első",
-    2: "második",
-    3: "harmadik",
-    4: "negyedik",
-    5: "ötödik",
-    6: "hatodik",
-    7: "hetedik",
-    8: "nyolcadik",
-    9: "kilencedik",
-    10: "tizedik",
-    20: "huszadik",
-    30: "harmincadik",
-    40: "negyvenedik",
-    50: "ötvenedik",
-    60: "hatvanadik",
-    70: "hetvenedik",
-    80: "nyolcvanadik",
-    90: "kilencvenedik",
-    100: "századik",
-    1000: "ezredik",
+    "egy": "egyedik",
+    "kettő": "kettedik",
+    "három": "harmadik",
+    "négy": "negyedik",
+    "öt": "ötödik",
+    "hat": "hatodik",
+    "hét": "hetedik",
+    "nyolc": "nyolcadik",
+    "kilenc": "kilencedik",
+    "tíz": "tizedik",
+    "húsz": "huszadik",
+    "harminc": "harmincadik",
+    "negyven": "negyvenedik",
+    "ötven": "ötvenedik",
+    "hatvan": "hatvanadik",
+    "hetven": "hetvenedik",
+    "nyolcvan": "nyolcvanadik",
+    "kilencven": "kilencvenedik",
+    "száz": "századik",
+    "ezer": "ezredik",
+    # "millió" and "milliárd" become "milliomodik" and "milliárdodik".
+    **{scale: f"{scale.replace('ió', 'iom')}odik" for scale in _SCALES[2:]},
 }
-_VOWELS = "aáoóuúeéiíöőüű"
 _ZERO = "nulla"
 _MINUS = "mínusz"
 _POINT = "egész"
@@ -55,60 +57,54 @@ _POINT = "egész"
 CARDINAL_LIMIT = ORDINAL_LIMIT = CURRENCY_LIMIT = None
 
 
-def _part(n: int) -> str:
-    """Spell a piece of a longer word: zero is silent and two is "két"."""
-    if n == 0:
-        return ""
-    # n2words also says "két" at the end of a word: 102 is "százkét".
+def _count(n: int) -> str:
+    """Spell the count of a hundred or more, where two is "két" and not "kettő"."""
     return "két" if n == 2 else _spell(n)
 
 
 def _spell(n: int) -> str:
-    """Spell 1 up to a thousand times the largest scale."""
+    """Spell 1 up to a thousand times the largest scale. Zero is silent."""
+    if n == 0:
+        return ""
     if n < 30:
         return _BELOW_THIRTY[n]
     if n < 100:
         tens, ones = divmod(n, 10)
-        return _TENS[tens] + (_BELOW_THIRTY[ones] if ones else "")
+        return _TENS[tens] + _spell(ones)
     if n < 1000:
         hundreds, rest = divmod(n, 100)
-        count = "" if hundreds == 1 else _part(hundreds)
-        return f"{count}száz{_part(rest)}"
+        count = "" if hundreds == 1 else _count(hundreds)
+        return f"{count}száz{_spell(rest)}"
     if n < 1_000_000:
         thousands, rest = divmod(n, 1000)
-        count = "" if thousands == 1 else _part(thousands)
+        count = "" if thousands == 1 else _count(thousands)
         hyphen = "-" if n > 2000 and rest else ""
-        return f"{count}ezer{hyphen}{_part(rest)}"
+        return f"{count}ezer{hyphen}{_spell(rest)}"
     power = min((len(str(n)) - 1) // 3, len(_SCALES) - 1)
     count, rest = divmod(n, 1000**power)
-    words = _part(count) + _SCALES[power]
-    return f"{words}-{_part(rest)}" if rest else words
+    words = _count(count) + _SCALES[power]
+    return f"{words}-{_spell(rest)}" if rest else words
 
 
 def _integer(n: int) -> str:
     if n < _LARGEST_SCALE:
-        return _spell(n) if n else _ZERO
+        return _spell(n) or _ZERO
     # One pass per group, so that any length of number works without deep recursion.
     first, *others = reversed(split_groups(n, _LARGEST_SCALE))
-    words = [_part(first)]
+    words = [_count(first)]
     for group in others:
         words.append(_SCALES[-1])
         if group:
-            words.append(f"-{_part(group)}")
+            words.append(f"-{_spell(group)}")
     return "".join(words)
 
 
 def _ordinal(n: int) -> str:
-    if n in _ORDINALS:
-        return _ORDINALS[n]
-    cardinal = _integer(n)
-    if cardinal[-1] in _VOWELS:
-        return f"{cardinal}dik"
-    # Vowel harmony: the linking vowel follows the last vowel of the word.
-    vowel = next((letter for letter in reversed(cardinal) if letter in _VOWELS), "e")
-    if vowel in "aáoóuú":
-        return f"{cardinal}adik"
-    return f"{cardinal}ödik" if vowel in "öőüű" else f"{cardinal}edik"
+    if n <= 2:
+        return "első" if n == 1 else "második"
+    words = _integer(n)
+    last = next(word for word in _ORDINALS if words.endswith(word))
+    return words.removesuffix(last) + _ORDINALS[last]
 
 
 @validate_options
@@ -117,6 +113,8 @@ def to_cardinal(value: Number, /) -> str:
 
     >>> to_cardinal(1999), to_cardinal(2001)
     ('ezerkilencszázkilencvenkilenc', 'kétezer-egy')
+    >>> to_cardinal(200), to_cardinal(102)
+    ('kétszáz', 'százkettő')
     """
     negative, integer, fraction = parse_cardinal(value, CARDINAL_LIMIT)
     words = [_MINUS] if negative else []
@@ -131,7 +129,7 @@ def to_ordinal(value: Number, /) -> str:
     """Spell a position.
 
     >>> to_ordinal(2), to_ordinal(103)
-    ('második', 'százháromadik')
+    ('második', 'százharmadik')
     """
     return _ordinal(parse_ordinal(value, ORDINAL_LIMIT))
 

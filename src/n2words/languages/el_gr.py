@@ -1,6 +1,6 @@
-"""Modern Greek: the hundreds have words of their own and decimals are read digit by digit.
+"""Modern Greek: thousands are counted in the feminine, "διακόσιες είκοσι μία χιλιάδες".
 
-221 is "διακόσια είκοσι ένα".
+Anything else is counted in the neuter: 221 is "διακόσια είκοσι ένα".
 """
 
 from __future__ import annotations
@@ -21,8 +21,21 @@ _HUNDREDS = [
     εκατό διακόσια τριακόσια τετρακόσια πεντακόσια εξακόσια επτακόσια οκτακόσια εννιακόσια
     """.split(),
 ]
-# _SCALES[i] names 1000 ** i; none of them changes in the plural.
-_SCALES = ["", *"χίλια εκατομμύριο δισεκατομμύριο τρισεκατομμύριο".split()]
+# The words above are neuter; these are their feminine forms, where they differ.
+_FEMININE = {
+    "ένα": "μία",
+    "τρία": "τρεις",
+    "τέσσερα": "τέσσερις",
+    "δεκατρία": "δεκατρείς",
+    "δεκατέσσερα": "δεκατέσσερις",
+    **{hundred: f"{hundred[:-1]}ες" for hundred in _HUNDREDS[2:]},
+}
+# _SCALES[i] is the singular and plural of 1000 ** i.
+_SCALES = [
+    ("", ""),
+    ("χίλια", "χιλιάδες"),
+    *((f"{prefix}εκατομμύριο", f"{prefix}εκατομμύρια") for prefix in ("", "δισ", "τρισ")),
+]
 
 _ORDINAL_ONES = [
     "",
@@ -57,24 +70,34 @@ CARDINAL_LIMIT = CURRENCY_LIMIT = 1000 ** len(_SCALES)
 ORDINAL_LIMIT = 1000 ** len(_ORDINAL_SCALES)
 
 
-def _below_thousand(n: int) -> str:
-    hundreds, rest = divmod(n, 100)
-    words = [_HUNDREDS[hundreds]]
-    tens, ones = divmod(rest, 10)
+def _hundreds(n: int) -> str:
+    """Spell the hundreds of 0 to 999: "εκατό", but "εκατόν ένα"."""
+    return "εκατόν" if 100 < n < 200 else _HUNDREDS[n // 100]
+
+
+def _below_thousand(n: int) -> list[str]:
+    words = [_hundreds(n)]
+    tens, ones = divmod(n % 100, 10)
     words += [_TEENS[ones]] if tens == 1 else [_TENS[tens], _ONES[ones]]
-    return " ".join(filter(None, words))
+    return [word for word in words if word]
+
+
+def _group(power: int, group: int) -> list[str]:
+    """Spell a group of digits and its scale word."""
+    if not power:
+        return _below_thousand(group)
+    if power == 1:
+        if group == 1:
+            return [_SCALES[1][0]]
+        return [*(_FEMININE.get(word, word) for word in _below_thousand(group)), _SCALES[1][1]]
+    return [*_below_thousand(group), plural(group, _SCALES[power])]
 
 
 def _integer(n: int) -> str:
     words: list[str] = []
     for power, group in reversed(list(enumerate(split_groups(n)))):
-        if not group:
-            continue
-        # One is not said before a scale: "χίλια", "εκατομμύριο".
-        if not (power and group == 1):
-            words.append(_below_thousand(group))
-        if power:
-            words.append(_SCALES[power])
+        if group:
+            words += _group(power, group)
     return " ".join(words) or _ZERO
 
 
@@ -82,7 +105,7 @@ def _ordinal_below_thousand(n: int) -> str:
     hundreds, rest = divmod(n, 100)
     if not rest:
         return _ORDINAL_HUNDREDS[hundreds]
-    words = [_HUNDREDS[hundreds]]
+    words = [_hundreds(n)]
     tens, ones = divmod(rest, 10)
     words += [_ORDINAL_TEENS[ones]] if tens == 1 else [_ORDINAL_TENS[tens], _ORDINAL_ONES[ones]]
     return " ".join(filter(None, words))
@@ -97,7 +120,7 @@ def _ordinal(n: int) -> str:
         words.append(_ordinal_below_thousand(group))
     else:
         if group > 1:
-            words.append(_below_thousand(group))
+            words += _below_thousand(group)
         words.append(_ORDINAL_SCALES[power])
     return " ".join(words)
 
@@ -108,6 +131,8 @@ def to_cardinal(value: Number, /) -> str:
 
     >>> to_cardinal(1_221)
     'χίλια διακόσια είκοσι ένα'
+    >>> to_cardinal(203_000)
+    'διακόσιες τρεις χιλιάδες'
     """
     negative, integer, fraction = parse_cardinal(value, CARDINAL_LIMIT)
     words = [_MINUS] if negative else []
@@ -123,7 +148,7 @@ def to_ordinal(value: Number, /) -> str:
     """Spell a position, in the masculine.
 
     >>> to_ordinal(113)
-    'εκατό δέκατος τρίτος'
+    'εκατόν δέκατος τρίτος'
     """
     return _ordinal(parse_ordinal(value, ORDINAL_LIMIT))
 

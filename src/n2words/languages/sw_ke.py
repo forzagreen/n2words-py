@@ -38,13 +38,26 @@ def _below_thousand(n: int) -> str:
     return words
 
 
+def _is_ambiguous(count: int, units: int) -> bool:
+    """Tell whether units would sound like the end of the count before them.
+
+    10,001 without a comma would be "elfu kumi na moja", which is 11,000.
+    """
+    return (units < 10 and not count % 10) or (units < 100 and not count % 100)
+
+
 def _integer(n: int) -> str:
+    groups = split_groups(n)
+    count = next((group for group in groups[1:] if group), None)
     words: list[str] = []
-    for power, group in reversed(list(enumerate(split_groups(n)))):
+    for power, group in reversed(list(enumerate(groups))):
         if not group:
             continue
         if power:
             words.append(f"{SCALES[power]} {_below_thousand(group)}")
+        elif count and _is_ambiguous(count, group):
+            words[-1] += ","
+            words.append(_below_hundred(group))
         elif words and group < 10:
             words.append(f"na {ONES[group]}")
         elif words and group == 100:
@@ -63,6 +76,8 @@ def to_cardinal(value: Number, /) -> str:
     'elfu mbili ishirini na tano'
     >>> to_cardinal(1100)
     'elfu moja mia'
+    >>> to_cardinal(11_000), to_cardinal(10_001)
+    ('elfu kumi na moja', 'elfu kumi, moja')
     """
     number = parse_cardinal(value, CARDINAL_LIMIT, fraction_limit=CARDINAL_LIMIT)
     words = [MINUS] if number.negative else []

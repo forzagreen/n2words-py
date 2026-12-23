@@ -1,4 +1,4 @@
-"""Italian: each group of three digits is one word, as in "duemilaventotto"."""
+"""Italian: one word below a million, "duemilaventotto", then "un milione e duemilaventotto"."""
 
 from __future__ import annotations
 
@@ -75,31 +75,31 @@ def _thousands(n: int) -> str:
     return "mille" if n == 1 else f"{_joined(n)}mila"
 
 
-def _integer(n: int) -> str:
+def _below_million(n: int) -> str:
+    """Spell 1 to 999,999 as one word."""
     if n < 1000:
-        return _below_thousand(n) if n else _UNITS[0]
-    if n < 1_000_000:
-        thousands, rest = divmod(n, 1000)
-        word = _thousands(thousands)
-        if rest:
-            word += "tré" if rest == 3 else _below_thousand(rest)
-        return word
+        return _below_thousand(n)
+    thousands, rest = divmod(n, 1000)
+    word = _thousands(thousands)
+    if rest:
+        word += "tré" if rest == 3 else _below_thousand(rest)
+    return word
 
-    parts = []
-    for power, group in reversed(list(enumerate(split_groups(n)))):
-        if not group:
-            continue
-        if power > 1:
-            count = "un" if group == 1 else _below_thousand(group)
-            scale = _SCALES[power]
-            parts.append(f"{count} {scale if group == 1 else scale[:-1] + 'i'}")
-        else:
-            parts.append(_thousands(group) if power else _below_thousand(group))
-    # n2words splits thousands from units here: "un milione mille e uno".
-    # A last part without a scale noun is linked with "e": "un milione e uno".
-    if len(parts) > 1 and " " not in parts[-1]:
-        parts.insert(-1, "e")
-    return " ".join(parts)
+
+def _integer(n: int) -> str:
+    if not n:
+        return _UNITS[0]
+    millions, rest = divmod(n, 1_000_000)
+    words = []
+    for power, group in reversed(list(enumerate(split_groups(millions), start=2))):
+        if group == 1:
+            words.append(f"un {_SCALES[power]}")
+        elif group:
+            words.append(f"{_below_thousand(group)} {_SCALES[power][:-1]}i")
+    if rest:
+        # "un milione e uno", "un milione e milleuno"
+        words += ["e", _below_million(rest)] if words else [_below_million(rest)]
+    return " ".join(words)
 
 
 def _ordinal(n: int) -> str:
@@ -113,8 +113,8 @@ def _ordinal(n: int) -> str:
         higher = n - group * 1000**power
         return f"{_integer(higher)} {word}" if higher else word
     words = _integer(n)
-    # n2words turns a separate "e tre" into "e tresimo".
-    if words.endswith("é"):
+    # "tre" keeps its vowel: "ventitreesimo".
+    if words.endswith(("tre", "tré")):
         return f"{words[:-1]}eesimo"
     if words.endswith("sei"):
         return f"{words}esimo"

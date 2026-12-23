@@ -9,13 +9,13 @@ from n2words._options import Gender, validate_options
 from n2words._parsing import Number, parse_cardinal, parse_money, parse_ordinal
 from n2words._spelling import fraction_words, split_groups
 
-# 0 to 19 in the masculine, except that n2words says the feminine "douăsprezece".
+# 0 to 19 in the masculine.
 _UNITS = """
     zero unu doi trei patru cinci șase șapte opt nouă
-    zece unsprezece douăsprezece treisprezece paisprezece
+    zece unsprezece doisprezece treisprezece paisprezece
     cincisprezece șaisprezece șaptesprezece optsprezece nouăsprezece
 """.split()
-_FEMININE = {1: "una", 2: "două"}
+_FEMININE = {1: "una", 2: "două", 12: "douăsprezece"}
 _TENS = [
     "",
     "",
@@ -36,21 +36,12 @@ _SCALES = [
 ]
 _MINUS = "minus"
 
-_ORDINALS = [
-    "",
-    "primul",
-    *"""
-    doilea treilea patrulea cincilea șaselea șaptelea optulea nouălea
-    """.split(),
-]
-_ORDINAL_TEENS = """
-    zecelea unsprezecelea doisprezecelea treisprezecelea paisprezecelea
-    cincisprezecelea șaisprezecelea șaptesprezecelea optsprezecelea nouăsprezecelea
-""".split()
+CARDINAL_LIMIT = ORDINAL_LIMIT = CURRENCY_LIMIT = 1000 ** len(_SCALES)
 
-CARDINAL_LIMIT = CURRENCY_LIMIT = 1000 ** len(_SCALES)
-# Ordinals stop where the count of millions would need a scale word of its own.
-ORDINAL_LIMIT = 1000**3
+
+def _takes_de(count: int) -> bool:
+    """Tell whether "de" follows a count: from 20 up, unless it ends in 01 to 19."""
+    return count >= 20 and not 0 < count % 100 < 20
 
 
 def _below_hundred(n: int, feminine: bool) -> str:
@@ -76,8 +67,7 @@ def _scaled(count: int, power: int) -> str:
     if count == 1:
         return f"{'o' if power == 1 else 'un'} {singular}"
     # Scale words are counted in the feminine, even the masculine-looking "milioane".
-    # n2words says "de" even after 101: "o sută una de mii".
-    link = " de " if count >= 20 else " "
+    link = " de " if _takes_de(count) else " "
     return f"{_below_thousand(count, feminine=True)}{link}{plural}"
 
 
@@ -91,46 +81,18 @@ def _integer(n: int, gender: Gender) -> str:
     return " ".join(words) or _UNITS[0]
 
 
-def _fraction(n: int) -> str:
-    # Unlike whole numbers, decimals say the masculine "doisprezece".
-    if n < 1000 and n % 100 == 12:
-        return _below_thousand(n, feminine=False).replace("douăsprezece", "doisprezece")
-    return _integer(n, "masculine")
-
-
-def _ordinal_below_hundred(n: int) -> str:
-    if n == 1:
-        return _ORDINALS[n]
-    if n < 10:
-        return f"al {_ORDINALS[n]}"
-    if n < 20:
-        return f"al {_ORDINAL_TEENS[n - 10]}"
-    tens, ones = divmod(n, 10)
-    if not ones:
-        return f"al {_TENS[tens]}lea"
-    # Only the last word is ordinal.
-    return f"{_TENS[tens]} și {_ordinal_below_hundred(ones)}"
-
-
 def _ordinal(n: int) -> str:
-    words = []
-    for power, rank in ((2, "al milionulea"), (1, "al miilea")):
-        count, n = divmod(n, 1000**power)
-        if not count:
-            continue
-        if n or count > 1:
-            words.append(_scaled(count, power))
-        if not n:
-            words.append(rank)
-    hundreds, rest = divmod(n, 100)
-    if hundreds and not rest:
-        # n2words says "al sutălea" for every round hundred, not only for 100.
-        words.append("al sutălea")
-    elif n:
-        if hundreds:
-            words.append(_HUNDREDS[hundreds])
-        words.append(_ordinal_below_hundred(rest))
-    return " ".join(words)
+    """Wrap a number in "al" and "-lea"."""
+    if n == 1:
+        return "primul"
+    words = _integer(n, "masculine")
+    # A lone 100, 1000 or million drops its article: "al sutălea", "al milionulea".
+    article, _, noun = words.partition(" ")
+    if article in ("o", "un") and " " not in noun:
+        words = noun
+    if words.endswith("mie"):
+        words = f"{words[:-1]}i"
+    return f"al {words}{'lea' if words[-1] in 'aeiouăâî' else 'ulea'}"
 
 
 @validate_options
@@ -151,7 +113,10 @@ def to_cardinal(value: Number, /, *, gender: Gender = "masculine") -> str:
     words = [_MINUS] if number.negative else []
     words.append(spell(number.integer))
     if number.fraction:
-        words += ["virgulă", *fraction_words(number.fraction, _UNITS[0], _fraction)]
+        words += [
+            "virgulă",
+            *fraction_words(number.fraction, _UNITS[0], partial(_integer, gender="masculine")),
+        ]
     return " ".join(words)
 
 
@@ -162,7 +127,7 @@ def to_ordinal(value: Number, /) -> str:
     >>> to_ordinal(1)
     'primul'
     >>> to_ordinal(1042)
-    'o mie patruzeci și al doilea'
+    'al o mie patruzeci și doilea'
     """
     return _ordinal(parse_ordinal(value, ORDINAL_LIMIT))
 
@@ -186,7 +151,6 @@ def to_currency(value: Number, /, *, currency: str = "RON") -> str:
         if count == 1:
             words.append(f"un {singular}")
             continue
-        # "de" from 20 up, unless the count ends in 01 to 19.
-        link = "de " if count >= 20 and not 0 < count % 100 < 20 else ""
+        link = "de " if _takes_de(count) else ""
         words.append(f"{_integer(count, gender)} {link}{plural}")
     return " ".join(words)

@@ -1,6 +1,6 @@
-"""Finnish: no "one" before a hundred or a thousand, and decimals read digit by digit.
+"""Finnish: one word below a million, "kaksituhattakolmesataa", and "kaksi miljoonaa" above.
 
-121 is "sata kaksikymmentäyksi", 1.25 is "yksi pilkku kaksi viisi".
+In an ordinal every part is ordinal: 2003rd is "kahdestuhanneskolmas".
 """
 
 from __future__ import annotations
@@ -8,7 +8,7 @@ from __future__ import annotations
 from n2words._currencies import FI as CURRENCIES
 from n2words._options import validate_options
 from n2words._parsing import Number, parse_cardinal, parse_money, parse_ordinal
-from n2words._spelling import plural, split_groups
+from n2words._spelling import plural
 
 _ONES = ["", *"yksi kaksi kolme neljä viisi kuusi seitsemän kahdeksan yhdeksän".split()]
 _TEENS = """
@@ -23,8 +23,13 @@ _TENS = [
     seitsemänkymmentä kahdeksankymmentä yhdeksänkymmentä
     """.split(),
 ]
-# _SCALES[i] names 1000 ** i.
-_SCALES = ["", *"tuhat miljoona miljardi biljoona triljoona".split()]
+# The singular, and the partitive that follows any other count, of the scale words that
+# stand on their own. 10**15 has none: it is "tuhat biljoonaa".
+_SCALES = [
+    (10**12, ("biljoona", "biljoonaa")),
+    (10**9, ("miljardi", "miljardia")),
+    (10**6, ("miljoona", "miljoonaa")),
+]
 _ORDINAL_ONES = [
     "",
     *"ensimmäinen toinen kolmas neljäs viides kuudes seitsemäs kahdeksas yhdeksäs".split(),
@@ -45,7 +50,7 @@ _ZERO = "nolla"
 _MINUS = "miinus"
 _POINT = "pilkku"
 
-CARDINAL_LIMIT = ORDINAL_LIMIT = CURRENCY_LIMIT = 1000 ** len(_SCALES)
+CARDINAL_LIMIT = ORDINAL_LIMIT = CURRENCY_LIMIT = 10**18
 
 
 def _below_hundred(n: int) -> str:
@@ -56,39 +61,59 @@ def _below_hundred(n: int) -> str:
     return _TENS[tens] + _ONES[ones]
 
 
-def _below_thousand(n: int) -> str:
-    hundreds, rest = divmod(n, 100)
-    head = ""
+def _below_million(n: int) -> str:
+    """Spell 0 to 999,999 as one word, where 0 is silent."""
+    thousands, rest = divmod(n, 1000)
+    hundreds, rest = divmod(rest, 100)
+    words = ""
+    if thousands:
+        words += "tuhat" if thousands == 1 else f"{_below_million(thousands)}tuhatta"
     if hundreds:
-        head = "sata" if hundreds == 1 else f"{_ONES[hundreds]} sata"
-    return " ".join(filter(None, (head, _below_hundred(rest))))
+        words += "sata" if hundreds == 1 else f"{_ONES[hundreds]}sataa"
+    return words + _below_hundred(rest)
 
 
 def _integer(n: int) -> str:
     words: list[str] = []
-    for power, group in reversed(list(enumerate(split_groups(n)))):
-        if not group:
-            continue
-        # "tuhat", but "yksi miljoona".
-        if not (power == 1 and group == 1):
-            words.append(_below_thousand(group))
-        if power:
-            words.append(_SCALES[power])
+    for scale, noun in _SCALES:
+        count, n = divmod(n, scale)
+        if count:
+            words += [_below_million(count), plural(count, noun)]
+    if n:
+        words.append(_below_million(n))
     return " ".join(words) or _ZERO
 
 
+def _ordinal_count(n: int) -> str:
+    """Spell the count of a hundred or more, where second is "kahdes" and not "toinen"."""
+    return "kahdes" if n == 2 else _ordinal_below_million(n)
+
+
+def _ordinal_below_million(n: int) -> str:
+    thousands, rest = divmod(n, 1000)
+    hundreds, rest = divmod(rest, 100)
+    tens, ones = divmod(rest, 10)
+    words = ""
+    if thousands:
+        words += f"{_ordinal_count(thousands) if thousands > 1 else ''}tuhannes"
+    if hundreds:
+        words += f"{_ordinal_count(hundreds) if hundreds > 1 else ''}sadas"
+    return words + (
+        _ORDINAL_TEENS[ones] if tens == 1 else _ORDINAL_TENS[tens] + _ORDINAL_ONES[ones]
+    )
+
+
 def _ordinal(n: int) -> str:
-    # n2words only adds "s" to the cardinal from a hundred up.
-    if n >= 100:
-        return f"{_integer(n)}s"
-    if n < 10:
-        return _ORDINAL_ONES[n]
-    tens, ones = divmod(n, 10)
-    if tens == 1:
-        return _ORDINAL_TEENS[ones]
-    if ones == 0:
-        return _ORDINAL_TENS[tens]
-    return _TENS[tens] + _ORDINAL_ONES[ones]
+    words: list[str] = []
+    for scale, (noun, _) in _SCALES:
+        count, n = divmod(n, scale)
+        if count > 1:
+            words.append(_ordinal_count(count))
+        if count:
+            words.append(f"{noun}s")
+    if n:
+        words.append(_ordinal_below_million(n))
+    return " ".join(words)
 
 
 @validate_options
@@ -96,7 +121,9 @@ def to_cardinal(value: Number, /) -> str:
     """Spell a number.
 
     >>> to_cardinal(1_001_100)
-    'yksi miljoona tuhat sata'
+    'yksi miljoona tuhatsata'
+    >>> to_cardinal(2_200)
+    'kaksituhattakaksisataa'
     >>> to_cardinal("3.05")
     'kolme pilkku nolla viisi'
     """
@@ -114,7 +141,7 @@ def to_ordinal(value: Number, /) -> str:
     """Spell a position.
 
     >>> to_ordinal(2), to_ordinal(21)
-    ('toinen', 'kaksikymmentäensimmäinen')
+    ('toinen', 'kahdeskymmenesensimmäinen')
     """
     return _ordinal(parse_ordinal(value, ORDINAL_LIMIT))
 

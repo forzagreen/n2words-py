@@ -63,10 +63,7 @@ _ORDINAL_TENS = """
 _ORDINAL_HUNDREDS = [
     "",
     "šimtasis",
-    *(
-        f"{count} šimtasis"
-        for count in "dviejų trijų keturių penkių šešių septynių aštuonių devynių".split()
-    ),
+    *(f"{one} šimtasis" for one in _MASCULINE[2:10]),
 ]
 _ORDINAL_SCALES = ["", *"tūkstantasis milijonasis milijardasis trilijonasis".split()]
 
@@ -112,7 +109,7 @@ def _ordinal_group(power: int, group: int) -> str:
         )
     if group == 1:
         return _ORDINAL_SCALES[power]
-    return f"{_group(power, group)} {_ORDINAL_SCALES[power]}"
+    return f"{_below_thousand(group)} {_ORDINAL_SCALES[power]}"
 
 
 @validate_options
@@ -139,10 +136,9 @@ def to_ordinal(value: Number, /) -> str:
     """Spell a position, in the masculine.
 
     >>> to_ordinal(2000)
-    'du tūkstančiai tūkstantasis'
+    'du tūkstantasis'
     """
     n = parse_ordinal(value, ORDINAL_LIMIT)
-    # n2words names the scale twice for round numbers, as above.
     return slavic.join_ordinal_groups(n, _group, _ordinal_group)
 
 
