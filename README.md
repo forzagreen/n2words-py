@@ -21,8 +21,9 @@ Convert numbers to words in 51 languages: cardinals, ordinals and currency.
 
 It has no dependencies, is fully typed, and imports only the languages you use.
 
-This is the Python port of the JavaScript library [n2words][js], and says the same words. There is
-a Rust port too, [n2words-rs][rs].
+This is the Python port of the JavaScript library [n2words][js]. It aims for the same languages and
+the same words, but new languages and corrections land there first, so this port can be behind;
+[LANGUAGES.md][languages] lists what it supports today. There is a Rust port too, [n2words-rs][rs].
 
 ## Install
 
